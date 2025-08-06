@@ -40,11 +40,8 @@ class Posizione(BaseModel):
     voci: List[VocePreventivo]
 
 class DatiCliente(BaseModel):
-    """Dati del cliente"""
+    """Dati del cliente - solo nome"""
     nome: str
-    indirizzo: str
-    citta: str
-    cantiere: str
 
 class Preventivo(BaseModel):
     """Modello principale del preventivo"""
@@ -254,19 +251,15 @@ def genera_pdf_preventivo(preventivo: Preventivo, config_azienda: Configurazione
     elements.append(header_table)
     elements.append(Spacer(1, 1.2*cm))
 
-    # --- Informazioni preventivo e cliente ---
+    # --- Informazioni preventivo e cliente (SEMPLIFICATO) ---
     quote_info = f"""
     Data: {preventivo.data}<br/>
-    <b>Preventivo N. {preventivo.numero}</b><br/><br/>
-    <b>Cantiere:</b> {preventivo.cliente.cantiere}
+    <b>Preventivo N. {preventivo.numero}</b>
     """
-    # --- CORREZIONE: Sintassi XML per il grassetto ---
-    # Usiamo <b>...</b> invece dell'invalido <para style=...>.
+    # Solo il nome del cliente
     client_info = f"""
     Spett.le<br/>
-    <b>{preventivo.cliente.nome}</b><br/>
-    {preventivo.cliente.indirizzo}<br/>
-    {preventivo.cliente.citta}
+    <b>{preventivo.cliente.nome}</b>
     """
     info_table = Table([[Paragraph(quote_info), Paragraph(client_info)]], colWidths=[9*cm, 9*cm], vAlign='TOP')
     elements.append(info_table)
@@ -455,6 +448,25 @@ async def home():
                 • <code>X-Company-Logo</code>: URL del logo o stringa base64<br/>
                 • <code>X-Company-Logo-Width-Cm</code>: <strong>(Nuovo)</strong> Larghezza logo in cm (es. <code>4.5</code>)<br/>
                 • <code>X-Company-Logo-Height-Cm</code>: <strong>(Nuovo)</strong> Altezza logo in cm (es. <code>1.5</code>)
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📝 Modello Cliente Semplificato</h2>
+            <p><strong>Attenzione:</strong> Questa versione richiede solo il <code>nome</code> del cliente. I campi <code>indirizzo</code>, <code>citta</code> e <code>cantiere</code> sono stati rimossi.</p>
+            <div class="header-example">
+                <strong>Esempio JSON per il cliente:</strong><br/>
+                <pre>{
+  "output": {
+    "numero": "001/2024",
+    "data": "2024-01-15", 
+    "cliente": {
+      "nome": "Mario Rossi"
+    },
+    "posizioni": [...],
+    "iva_percentuale": 22.0
+  }
+}</pre>
             </div>
         </div>
 
